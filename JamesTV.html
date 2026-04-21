@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇺🇸 James TV | US Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-glow {
+            box-shadow: 0 0 50px -12px rgba(34, 211, 238, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .category-btn.active {
+            background-color: #0891b2;
+            color: white;
+            box-shadow: 0 0 15px rgba(8, 145, 178, 0.5);
+        }
+
+        .channel-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .channel-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            background: rgba(30, 41, 59, 0.9);
+            border-color: #0891b2;
+        }
+
+        .video-container {
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header / Navigation -->
+    <header class="glass sticky top-0 z-50 px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+            <div class="bg-cyan-600 p-2 rounded-lg shadow-lg shadow-cyan-900/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tighter text-white">James <span class="text-cyan-500">TV</span> <span class="text-xs uppercase font-medium text-slate-400 ml-1 tracking-widest bg-slate-800 px-2 py-0.5 rounded">Premium</span></h1>
+        </div>
+
+        <div class="flex items-center gap-4 w-full md:w-auto">
+            <div class="relative flex-grow md:w-64">
+                <input type="text" id="search-input" placeholder="Search channels..." class="w-full bg-slate-900/50 border border-slate-700 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 top-2.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Player Area -->
+    <main class="flex-grow flex flex-col">
+        <div class="video-container p-4 md:p-8 flex flex-col items-center border-b border-slate-900">
+            <div class="w-full max-w-5xl aspect-video relative rounded-2xl overflow-hidden shadow-2xl player-glow bg-black group">
+                <video id="video-player" class="w-full h-full" controls crossorigin="anonymous"></video>
+                
+                <div id="video-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 transition-opacity duration-500">
+                    <div class="w-20 h-20 bg-cyan-600/20 rounded-full flex items-center justify-center mb-4 animate-pulse">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        </svg>
+                    </div>
+                    <p class="text-slate-300 font-medium tracking-wide text-center px-4">Scroll down — Select a channel to start</p>
+                </div>
+            </div>
+
+            <div class="w-full max-w-5xl mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 id="now-playing" class="text-2xl font-bold text-white tracking-tight">Ready for Broadcast</h2>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span id="stream-status" class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                            Standby
+                        </span>
+                        <span id="channel-cat" class="text-xs font-medium text-slate-500 uppercase tracking-widest border-l border-slate-700 pl-3">No Category</span>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="refresh-btn" class="p-2.5 rounded-full glass hover:text-cyan-400 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="px-6 py-6 overflow-x-auto whitespace-nowrap scroll-hide flex gap-3 bg-slate-950/40">
+            <button class="category-btn active px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="all">All Channels</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Sports">⚽ Sports</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="News">📰 News</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Entertainment">🎭 Entertainment</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Movies">🎬 Movies</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Kids">🧒 Kids</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Music">🎵 Music</button>
+            <button class="category-btn px-5 py-2 rounded-full text-sm font-semibold transition-all border border-slate-800 hover:border-cyan-500" data-category="Education">📚 Education</button>
+        </div>
+
+        <!-- Channel Display -->
+        <section class="p-6">
+            <div id="loading-view" class="flex flex-col items-center py-20">
+                <div class="w-12 h-12 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
+                <p class="mt-4 text-slate-400 font-medium">Connecting to James TV Feeds...</p>
+            </div>
+
+            <div id="channel-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-5 opacity-0 transition-opacity duration-500">
+                <!-- Injected via JS -->
+            </div>
+
+            <div id="no-results" class="hidden flex flex-col items-center py-20 text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p class="text-lg">No channels found in this category.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="p-8 border-t border-slate-900 text-center text-slate-600 text-sm">
+        <p>James TV © 2025 — Premium US Streaming Interface</p>
+    </footer>
+
+    <script>
+        const CHANNELS_API = 'https://iptv-org.github.io/api/channels.json';
+        const STREAMS_API = 'https://iptv-org.github.io/api/streams.json';
+
+        const videoPlayer = document.getElementById('video-player');
+        const overlay = document.getElementById('video-overlay');
+        const nowPlaying = document.getElementById('now-playing');
+        const streamStatus = document.getElementById('stream-status');
+        const channelCatDisplay = document.getElementById('channel-cat');
+        const channelGrid = document.getElementById('channel-grid');
+        const loadingView = document.getElementById('loading-view');
+        const searchInput = document.getElementById('search-input');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const noResults = document.getElementById('no-results');
+
+        let allPlayableChannels = [];
+        let filteredChannels = [];
+        let activeCategory = 'all';
+        let hlsInstance = null;
+
+        async function startApp() {
+            try {
+                const [cData, sData] = await Promise.all([
+                    fetch(CHANNELS_API).then(r => r.json()),
+                    fetch(STREAMS_API).then(r => r.json())
+                ]);
+
+                // Map streams for easy lookup
+                const streamLookup = {};
+                sData.forEach(s => { if (!streamLookup[s.channel]) streamLookup[s.channel] = s.url; });
+
+                // Process and filter US channels
+                allPlayableChannels = cData
+                    .filter(c => c.country === 'US' && streamLookup[c.id])
+                    .map(c => ({
+                        id: c.id,
+                        name: c.name,
+                        logo: c.logo,
+                        categories: c.categories || [],
+                        url: streamLookup[c.id]
+                    }));
+
+                renderGrid(allPlayableChannels);
+                loadingView.classList.add('hidden');
+                channelGrid.classList.remove('opacity-0');
+            } catch (err) {
+                console.error(err);
+                loadingView.innerHTML = `<p class="text-red-500">Error connecting to James TV server. Please refresh.</p>`;
+            }
+        }
+
+        function renderGrid(channels) {
+            channelGrid.innerHTML = '';
+            if (channels.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            channels.forEach(channel => {
+                const card = document.createElement('div');
+                card.className = "channel-card glass rounded-xl p-4 flex flex-col items-center cursor-pointer relative overflow-hidden group";
+                
+                const logo = channel.logo || `https://ui-avatars.com/api/?name=${encodeURIComponent(channel.name)}&background=1e293b&color=fff&bold=true`;
+                const categoryText = channel.categories[0] || 'General';
+
+                card.innerHTML = `
+                    <div class="h-14 w-full flex items-center justify-center mb-3">
+                        <img src="${logo}" class="max-h-full max-w-[80%] object-contain filter drop-shadow-sm group-hover:drop-shadow-cyan" onerror="this.src='https://ui-avatars.com/api/?name=TV&background=1e293b&color=94a3b8'">
+                    </div>
+                    <div class="w-full">
+                        <h3 class="text-xs font-bold text-slate-200 truncate text-center">${channel.name}</h3>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-tighter text-center mt-1 font-semibold">${categoryText}</p>
+                    </div>
+                    <div class="absolute inset-0 border-2 border-transparent group-hover:border-cyan-500/50 rounded-xl transition-all"></div>
+                `;
+
+                card.onclick = () => {
+                    playChannel(channel);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                channelGrid.appendChild(card);
+            });
+        }
+
+        function playChannel(channel) {
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 500);
+            
+            nowPlaying.innerText = channel.name;
+            channelCatDisplay.innerText = channel.categories.join(' / ') || 'General';
+            streamStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> Connecting...`;
+            streamStatus.className = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-yellow-500";
+
+            if (hlsInstance) hlsInstance.destroy();
+
+            if (Hls.isSupported()) {
+                hlsInstance = new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true,
+                });
+                hlsInstance.loadSource(channel.url);
+                hlsInstance.attachMedia(videoPlayer);
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                    videoPlayer.play().catch(() => {
+                        streamStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span> Ready to Play`;
+                    });
+                    streamStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600"></span> Live Broadcast`;
+                    streamStatus.className = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-red-500";
+                });
+
+                hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        streamStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-600"></span> Stream Offline`;
+                        streamStatus.className = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-400";
+                    }
+                });
+            } else if (videoPlayer.canPlayType('application/vnd.apple.mpegurl')) {
+                videoPlayer.src = channel.url;
+                videoPlayer.play();
+            }
+        }
+
+        // Search & Filtering Logic
+        function applyFilters() {
+            const term = searchInput.value.toLowerCase();
+            
+            filteredChannels = allPlayableChannels.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(term);
+                const matchesCat = activeCategory === 'all' || c.categories.some(cat => cat.toLowerCase() === activeCategory.toLowerCase());
+                return matchesSearch && matchesCat;
+            });
+
+            renderGrid(filteredChannels);
+        }
+
+        searchInput.oninput = applyFilters;
+
+        categoryBtns.forEach(btn => {
+            btn.onclick = () => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCategory = btn.getAttribute('data-category');
+                applyFilters();
+            };
+        });
+
+        document.getElementById('refresh-btn').onclick = () => location.reload();
+
+        startApp();
+    </script>
+</body>
+</html>
